@@ -11,7 +11,7 @@ A `variant` declaration may look as follows:
     // Parent class declaration
     class AnimalShelter () {
         Animal[] animals = new Animal[]();
-        putAnimal( &Animal a ) {
+        putAnimal( @Animal a ) {
             animals.push( a );
         }
     }
@@ -60,7 +60,7 @@ If you wish for an `AnimalShelter` to be able to be used as a `CatShelter`, you 
 
 Parameter restrictions allow restrictions that apply to the argument passed in to propagate through the `function` to restrict the values that other parameters may take. For example, recall our definition of the `AnimalShelter` `class` and the `CatShelter` `variant`. If we wish to add a `function` alternative to `AnimalShelter.putAnimal` that is similarly restricted, but part of the `Animal` class, we can declare it as such:
 
-    Animal.putInShelter( AnimalShelter as restricts this ) {
+    Animal.putInShelter( AnimalShelter @as restricts this ) {
         as.animals.push( this );
     }
 
@@ -72,7 +72,7 @@ In this case, `this` is treated as a parameter that all instances inherently pro
 
 It's also possible to create a standalone function with the same purpose:
 
-    putAnimalInShelter( AnimalShelter as restricts a, Animal a) {
+    putAnimalInShelter( AnimalShelter @as restricts a, Animal @a) {
         as.animals.push( a );
     }
 
