@@ -32,9 +32,15 @@ Which is basically a shorthand for:
 The operators are, in order of precedence, `!`, `~`, `&`, `^`, `|`.
 
 * `!x` - NOT: Excludes `x` and its children.
-* `~x` - XNOT: Excludes `x` but not its children.
+* `~x` - XNOT (for lack of a better name): Excludes `x` but not its children.
 * `x&y` - AND: Requires both `x` and `y` types.
 * `x^y` - XOR: Requires either `x` or `y` types, but not both.
 * `x|y` - OR: Requires `x` or `y` types.
 
+One thing to keep in mind is that excluding a type using `!` will exclude all of its children and parents. Excluding a type using `~` will exclude all of its parents. The reason for this is that anything that accepts a type must also accept all of its children. If a type is excluded with `!` or `~`, it means that if it could take any of its parents, not all of the children of those parents would be allowed, violating the type safety mechanisms Corvin has in place. `!` excludes its children because each of its children is also allowed to take the place of that type. 
+
+The `~` operator is principally intended to cover cases where you might want to allow all child types of another type, but not the main type itself. For example, consider wanting to allow all specialised `AnimalShelters`, but not `AnimalShelters` that can take more than one `Animal`. This could be expressed as `AnimalShelter&~AnimalShelter`.
+
 // TODO: Think through consequences on whether this could violate type safety and how to prevent it!!!
+
+// TODO: You'd normally want to XOR child types, not OR them as is implied. Think of a way around this!
