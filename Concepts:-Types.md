@@ -1,12 +1,10 @@
 # Types
 
-In Corvin, `types` are conditions that can be applied to [`classes`](#). They take the form of assertions that are applied to properties of the restricted `class` to create a specific subset of instances of that `class` that satisfy the assertion.
+In Corvin, `types` are conditions that can be applied to `classes`. They take the form of assertions that are applied to restrict properties of the `class` in question to create a specific subset of instances of that `class` that satisfy the assertion.
 
-A `type` can never stand on its own; it must always apply to another `type` or a `class`, from which it follows that all `types` are ultimately children of `classes`. These `types` can be treated similarly to child `classes`; they can appear in the typing rules that apply to variables and they can be instantiated.
+A `type` can never stand on its own; it must always apply to another `type` or a `class`, from which it follows that all `types` are ultimately children of `classes`. These `types` can be treated similarly to child `classes`; variables and instances can be declared as belonging to a `type`.
 
-One thing to understand is that having an "instance" of a `type` really just means that it is an instance of the restricted `class` that matches the assertions that the `type` sets out. In other words, `types` are never truly instantiated. This makes it easy to coerce them to less restrictive `types`, for example from `Integer` to `Rational`. Thus, any `function` or `method` that expects a `Rational` can deal with an `Integer`, as whenever the assertion of `Integer` is violated, it is simply coerced into the `Rational` type. This does not actually change the instance, it only changes how the program understands the type of that value.
-
-One thing to watch out for is unwanted coercion. if you place an `Integer` into a `Rational`-typed variable, it can be coerced into a `Rational` at any time. If you wish for it to stay as an `Integer`, either assign it to an `Integer`-typed variable, cast it to `Integer`, or use a `function` that outputs an `Integer` (such as the `floor` function). Since an `Integer`, once placed into a `Rational`-type variable, cannot be relied on to stay an `Integer`, it is illegal to pass it as-is into any functions that expect an `Integer`, even if during runtime, it really *is* an `Integer` at that point in time.
+## Declaring a `type`
 
 A `type` declaration may look as follows:
 
@@ -19,30 +17,79 @@ A `type` declaration may look as follows:
     }
     
     // Type declaration
-    type CatShelter restricts AnimalShelter { assert( Cat[] animals ) };
+    type CatShelter restricts AnimalShelter { assert( animals of Cat[] ) };
 
-It really is that simple. The assertion that `CatShelter.animals` needs to be `Cat[]` instead of `Animal[]` propagates throughout `CatShelter` as a subtype of `AnimalShelter`. Once we know that `animals` is of type `Cat[]`, we know that `animals.push` can only expect a `Cat`, not an `Animal`. This in turn means that its argument, `a`, must be `Cat`. In other words, when trying to invoke `putAnimal` on an instance declared to be a `CatShelter`, it *must* take `Cat` or one of its child `classes` or `types`. So for example, the following would be illegal, and generates a compile-time error:
+The assertion that `CatShelter.animals` needs to be `Cat[]` instead of `Animal[]` propagates throughout `CatShelter` as a subtype of `AnimalShelter`. Once we know that `animals` is of type `Cat[]`, we know that `animals.push` can only expect a `Cat`, not an `Animal`. This in turn means that its argument, `a`, must be `Cat`. In other words, when trying to invoke `putAnimal` on an instance declared to be a `CatShelter`, it _must_ take `Cat` or one of its child `classes` or `types`.
+
+## Instantiating a `type`
+
+a `type` cannot be instantiated. However, it is possible to create an instance of the `class` it restricts that satisfies its assertion in the exact same way you might expect to instantiate a `class`:
 
     CatShelter cs = new CatShelter();
-    cs.putAnimal( new Dog() );
 
-This solves the problem of type-safety in covariant parameters, since upcasting `CatShelter` to `AnimalShelter` simply rescinds the restriction on the instance. For example, in the following snippet, `CatShelter` is coerced to `AnimalShelter` automatically, preventing a runtime type error:
+`cs` here is really just a an instance of `AnimalShelter` that happens to satisfy the `CatShelter` restriction.
+
+As explained in the "Inheritance" section, child `classes` inherit child `types`. This means that an expression such as `CatShelter` is actually ambiguous, since it tells us what restrictions the produced instance needs to satisfy, but not what `class` to instantiate. To resolve this problem, `new CatShelter()` is interpreted as `new CatShelter&AnimalShelter()`, creating an `AnimalShelter` instance, since that is the class `CatShelter` itself restricts. For more info on how this sort of expression works, see the [Type Logic](#) page.
+
+## Coercion and casting
+
+One advantage of this method is that it's easy to coerce a `type` to be less restricted. For example, an `Integer` can be coerced to a `Rational`. As such, it means that any variable, parameter or operand that's expected to be `Rational` can automatically also deal with an `Integer`. If ever the restriction on `Integer` is violated, it can simply be coerced to the `Rational` type. So for example, the following is entirely allowed, and results to the `CatShelter` being coerced to `AnimalShelter`:
 
     AnimalShelter as = new CatShelter();
     as.putAnimal( new Dog() );
 
-If you wish to prevent this coercion from taking place, it is possible to implement your own method to throw a runtime error if the `Animal` is not of the appropriate type, or alternatively, you can define a multi-method to separate out each of the different kinds of `Shelter` that `as` could hold.
+It's still the same instance, except that the program now recognises that it no longer satisfies the restriction. If you wish to prevent this coercion from taking place, you can do the following, which in this case will generate a compile-time type error because the compiler understands that an explicit `CatShelter` can only take a `Cat`, and not its parents:
 
-Finally, the `restricts` keyword, as seen above in defining a `type`, also has another use: restricting parameters in functions. Consider the following:
+    AnimalShelter as = new CatShelter();
+    as.putAnimal( new Dog() );
 
-    putAnimal( AnimalShelter as restricts a, Animal a ) {
+This ensures type safety, while still allowing an `AnimalShelter` to take any `Animal`; it merely means that once you place a `CatShelter` into an `Animal` variable, it can cease to be a `CatShelter` at any time. 
+
+    AnimalShelter as = new CatShelter();
+    out( as of CatShelter ); // > true
+    as.putAnimal( new Dog() );
+    out( as of CatShelter ); // > false
+
+If you wish for an `AnimalShelter` to be able to be used as a `CatShelter`, you could employ one of the following methods:
+
+* You can cast it directly, which may generate a runtime type error and thus must happen in a `try/catch` block or in a throwing `function` (a `function` that is declared to throw certain errors) to compile without warnings, and potentially an error.
+* You can create or employ a `function` that takes an `AnimalShelter` and returns a `CatShelter`. For example, the `Math.floor` `function` will never throw, and will always return an `Integer` even though it can take any `Number`.
+* You can create a multiple dispatch `function` that takes an `AnimalShelter` _or_ a `CatShelter`, which will cause the restriction that `CatShelter` places on its members to be evaluated during runtime, meaning that an `AnimalShelter` passed into it could potentially be used as a `CatShelter`. This is even possible if it was never declared as a `CatShelter` to start with, but simply doesn't contain any other `Animals`.
+
+## Parameter restriction
+
+Parameter restrictions allow restrictions that apply to the argument passed in to propagate through the `function` to restrict the values that other parameters may take. For example, recall our definition of the `AnimalShelter` `class` and the `CatShelter` `type`. If we wish to add a `function` alternative to `AnimalShelter.putAnimal` that is similarly restricted, but part of the `Animal` class, we can declare it as such:
+
+    Animal.putInShelter( AnimalShelter as restricts this ) {
+        as.animals.push( this );
+    }
+
+In this case, `this` is treated as a parameter that all instances inherently provide to their `functions`. If you try to call `Animal.putInShelter`, it will make sure that `this` is of a type it supports with the given `AnimalShelter`. So the following code will result in a compile-time type error, because a `CatShelter` does not support `Dog` to be pushed onto `animals`, as it is of type `Cat[]`:
+
+    Dog d = new Dog()
+    CatShelter cs = new CatShelter();
+    d.putInShelter( cs );
+
+It's also possible to create a standalone function with the same purpose:
+
+    putAnimalInShelter( AnimalShelter as restricts a, Animal a) {
         as.animals.push( a );
     }
 
-This has a very similar function as the assertion made in the `CatShelter` declaration; in this case, whatever subtype of `AnimalShelter` may be passed in will be used to restrict the type of `Animal` that's allowed to be passed in as well. Since if a `CatShelter`-typed argument is passed in we can know per the definition of `CatShelter` that `as.animals` is a `Cat[]`, and thus that `a` must be `Cat`. This can also be done in methods, in which case it becomes possible to restrict the `this` keyword as well:
+Unlike a multiple dispatch `function` the restriction is not evaluated at runtime. This is simply a way to expand what a single `function` is capable of by broadening the parameter types it can take while keeping all operations type-safe.
 
-    Animal.putInShelter( Shelter s restricts this ) {
-        s.animals.push( this );
-    }
+## Inheritance
 
-This has much the same effect as the function above. If you try to pass a `CatShelter` into this, it must follow that the `Animal` in question is a `Cat`. If this is not the case, a compile-time error will be generated.
+A `type` can extend a `class`, as demonstrated before, to create a subset of instances of that `class`. A consequence of being a strict subset it that it makes it useful to be able to talk about child `classes` of the restricted `class` in terms of the same restriction. Therefore, `classes` will also inherit the `types` from their parent. This comes with some implications that will be discussed in the "Variables" section.
+
+A `type` can also restrict another `type`, in which case the assertions of the restricted `type` also apply to the newly declared one, in addition to any new assertions.
+
+A `class` cannot extend a `type`. What this would imply is that this class is _always_ restricted, which would break type-safety, since it can no longer be coerced to a less restricted form. Instead, this can be declared through `boolean` logic on the variable level, as explained in the "Variables" section and the [Type Logic](#) page.
+
+//TODO multiple inheritance
+
+## Variables
+
+A variable can be declared to be of a certain `type`, such as `CatShelter`. It is worth keeping in mind, however, that this means that this variable might not contain a `AnimalShelter` instance. It could also contain an instance of any child `class` of `AnimalShelter`. In other words, `CatShelter` on its own is neither a strict subset nor a strict superset of `AnimalShelter`. This is not usually an issue, since instances of a child `class` can simply be coerced back to less restricted instances of that `class`.
+
+If you wish to declare a `CatShelter` that _must_ be an instance of a child `class` of `AnimalShelter`, it must be declared in addition to `CatShelter`. If the child class is called `ShelterSubClass`, such a declaration would look like `ShelterSubClass&CatShelter`. For more on how this works, see the [Type Logic](#) page.
