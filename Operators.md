@@ -45,5 +45,7 @@
 * `x+y` - Add `y` to `x`.
 * `x*y` - Multiply `x` by `y`.
 * `x/y` - Divide `x` by `y`.
+* `x%y` - `x` modulo `y`.
+* `x**y` - Raise `x` to the `y`th power.
 
 ## Strings
