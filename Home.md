@@ -24,3 +24,15 @@ Well, that's the intent, anyway. For now, it's all an idea in my head, and I'll 
 * [Multi-Functions](https://github.com/gamesaucer/Corvin/wiki/Multi-Functions): Used to tailor function execution to the needs associated with the different types of parameters it can accept.
 * [Type Logic](https://github.com/gamesaucer/Corvin/wiki/Type-Logic): Used to tailor variable, parameter and operand types to your needs precisely.
 * [Inheritance](https://github.com/gamesaucer/Corvin/wiki/Inheritance): Used to further restrict subsets and/or expand supersets.
+
+## Documentation
+
+* Keywords
+* Operators
+* Types
+* Libraries
+* Functions
+
+## Guides
+
+* Getting Started _~~TODO: Get started writing the getting started guide~~_
