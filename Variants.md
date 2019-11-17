@@ -1,4 +1,4 @@
-# Variants
+# Concept: Variants
 
 In Corvin, `variants` are conditions that can be applied to `classes`. They take the form of assertions that are applied to restrict properties of the `class` in question to create a specific subset of instances of that `class` that satisfy the assertion.
 
