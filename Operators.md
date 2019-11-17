@@ -13,7 +13,7 @@
 * `x&y` - AND: Of type `x` and `y` simultaneously.
 * `x^y` - XOR: Of type `x` or `y`, but not both.
 * `!x` - NOT: Not of type `x`.
-* `~x` - NOT: Not of type `x`, but allowing children of `x`.
+* `~x` - NOT: Child of type `x`, but not `x` itself.
 
 ## Parameters
 
