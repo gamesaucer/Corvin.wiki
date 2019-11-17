@@ -18,4 +18,8 @@ Well, that's the intent, anyway. For now, it's all an idea in my head, and I'll 
 
 ## Concepts
 
-//TODO
+* Classes: Used to instantiate objects from a template and create supersets of other classes.
+* [Variants](https://github.com/gamesaucer/Corvin/wiki/Concepts:-Variants): Used to create subsets of classes.
+* Functions:
+* Multi-Functions:
+* Type Logic:
