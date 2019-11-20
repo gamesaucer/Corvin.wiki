@@ -23,7 +23,7 @@ There are some ways around this. One possible way is the Option pattern, or even
     let arr = [1,2,3];
     console.log( arr[15] );
 
-In many languages this would generate something like an `ArrayOutOfBoundsException` or its equivalent, but in JavaScript we get `undefined`. Granted, `undefined` is just a variation on `null`, but what it does tell us is that this is the expected behaviour when accessing the *n*-th match of a set of matches, where the total amount of matches is smaller than *n*. In other words, JavaScript should return `undefined` here. This moves the problem to how arrays are used, rather than having to deal with the problem in one very specific function.
+In many languages this would generate something like an `ArrayOutOfBoundsException` or its equivalent, but in JavaScript we get `undefined`. Granted, `undefined` is just a variation on `null`, but what it does tell us is that this is the expected behaviour when accessing the *n*-th match of a set of matches, where the total amount of matches is smaller than *n*. In other words, JavaScript should return `undefined` when `indexOf` fails. This moves the problem to how arrays are used, rather than having to deal with the problem in one very specific function.
 
 However, can we do better? I think we can. After all, we're asking for the *first* match, and we've already established that asking for matches at all is kind of like building a list of matches. In this case it just grabs the first, which might be all we need... so how can we combine this knowledge into something that suits our needs while avoiding `null` or `undefined`?
 
