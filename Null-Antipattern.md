@@ -8,11 +8,25 @@ This is the reason that I do not wish to introduce `null` into Corvin.
 
 There are several ways in which we can deal with an absence of `null`... and in the process improve our code.
 
+### Null Object Pattern
+
+Instead of returning `null`, you can instead return an object that has defined, neutral behaviour. This instance can be of a child class of the return type, or of the return type itself. A Null Object provides a way for the object you're returning itself to deal with nully values, rather than offloading that responsibility onto the user of your function.
+
+A straight-forward example is this: If you have a function that might return a list of answers, a lack of any answers should not be `null`, it should be an empty list. An empty list essentially functions as a Null Object for a list, so this is an easy way to fix that problem. It provides defined behaviour and it's clear what this behaviour means.
+
+### Option Type
+
+An option type essentially promises that it either holds an object that conforms to certain expectations, or nothing at all. Some languages may call this type `Maybe` or even integrate it into the type system as a "nullable" type: `String` is always a string, but `String?` is either String or `null`. This does not stop the programmer from encountering `null`, but at the very least it provides an expectation of when it's possible to encounter `null`, so that it doesn't have to be accounted for everywhere.
+
+### Exceptions
+
+If something happens that is sufficiently abnormal that you can't return a sensible value, throw an exception or an error. This has the advantage of indicating what has gone wrong to the programmer, and instead of just silently returning `null` which might remain unhandled until it turns up somewhere down the line causing issues, it immediately points out the source of the problem. Moreover, if this philosophy is consistently applied and things either return a non-`null` value or throw an exception, it means that all `null` checks can be replaced with `try/catch` blocks, which really isn't any more verbose than a ton of `null` checks all over the place and indicates intent a lot better. Some languages even require you to either `catch` or `throw` an exception, and not doing either will cause the program to not compile. This means it will be immediately obvious to the programmer when they forget to handle these edge cases.
+
 ## How NOT to avoid the Null Antipattern
 
 ### Returning other generic values
 
-Yes, JavaScript, I'm looking at you and your `indexOf` function. To be fair, users of `indexOf` basically have to know what it returns in case of failure to even use it at all, so there's usually not a big risk of causing bugs, but it's still a risk factor that should be eliminated. In case you don't know what `indexOf` does:
+Yes, JavaScript, I'm looking at you and your `indexOf` function. To be fair, users of `indexOf` basically have to know what it returns in case of failure to even use it at all, so there's usually not a big risk of causing bugs, but it's still a risk factor that should be eliminated by making it consistent with other JavaScript features. In case you don't know what `indexOf` does:
 
 "The `indexOf()` method returns the first index at which a given element can be found in the array, or -1 if it is not present." -- MDN
 
