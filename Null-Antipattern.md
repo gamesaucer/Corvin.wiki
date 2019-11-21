@@ -37,10 +37,35 @@ There are some ways around this. One possible way is the Option pattern, or even
     let arr = [1,2,3];
     console.log( arr[15] );
 
-In many languages this would generate something like an `ArrayOutOfBoundsException` or its equivalent, but in JavaScript we get `undefined`. Granted, `undefined` is just a variation on `null`, but what it does tell us is that this is the expected behaviour when accessing the *n*-th match of a set of matches, where the total amount of matches is smaller than *n*. In other words, JavaScript should return `undefined` when `indexOf` fails. This moves the problem to how arrays are used, rather than having to deal with the problem in one very specific function.
+In many languages this would generate something like an `ArrayIndexOutOfBoundsException` or its equivalent, but in JavaScript we get `undefined`. Granted, `undefined` is just a variation on `null`, but what it does tell us is that this is the expected behaviour when accessing the *n*-th match of a set of matches, where the total amount of matches is smaller than *n*. In other words, JavaScript should return `undefined` when `indexOf` fails. This moves the problem to how arrays are used, rather than having to deal with the problem in one very specific function.
 
 However, can we do better? I think we can. After all, we're asking for the *first* match, and we've already established that asking for matches at all is kind of like building a list of matches. In this case it just grabs the first, which might be all we need... so how can we combine this knowledge into something that suits our needs while avoiding `null` or `undefined`?
 
 Oh, wait, it already exists and is called `Array.prototype.filter`. It returns an array with matches based on a function that we can write ourselves. Granted, this doesn't work for strings, and it returns the matches rather than their indexes, but one thing it does do is inform us of what such a function *should* do if it can't find any matches: return an empty array.
 
 What `indexOf` should really have been is a function which returns an array of matches, possibly with an optional `limit` parameter to stop it from running after a desired number of matches has been obtained. This way we can avoid the overhead of obtaining possibly hundreds of matches where we only need the first.
+
+Something like this, perhaps. I whipped this up in just a few minutes. While it's probably not the most efficient it can be, its output upon not finding any matches (or indeed providing a `limit` of `0`) is `[]` which is vastly more helpful than `-1`.
+
+    function findStringMatches( str, sub, limit = Infinity ) {
+        let matches = str.matchAll( sub );
+        let result = [];
+        for ( let match of matches ) {
+            if ( --limit < 0 ) break;
+            result.push( match.index );
+        }
+        return result;
+    }
+
+
+    function findArrayMatches( arr, val, limit = Infinity ) {
+        let result = [];
+        for ( let index in arr ) {
+            if ( limit <= 0 ) break;
+            if ( arr[ index ] == val ) {
+                result.push( Number( index ) );
+                --limit;
+            }
+        }
+        return result;
+    }
