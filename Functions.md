@@ -36,7 +36,7 @@ We're not done with tuples yet! Take this:
     ois.setXYZ t;
     out( ois.getXYZ ); // > ( 6, 12, -5 )
 
-Magic.
+Magic. Do try to avoid this, because it looks unusual and thus may be difficult for many programmers to understand, especially if they're not well-acquainted with the inner workings of functions in Corvin. It's much better to build the individual arguments and then construct the tuple when you're calling the function. This avoids storing the tuple in an unneeded variable as well.
 
 ## Tuples in tuples
 
