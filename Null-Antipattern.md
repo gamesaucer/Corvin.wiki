@@ -2,7 +2,7 @@
 
 In most languages, what does `null` mean? Well, it means "nothing"... But really, how is that ever useful just by itself? It is incredibly generic and doesn't tell us anything about *why* we got "nothing", and forces the programmer using the function that returns `null` to deal with it based on the limited info they have. If `null` is handled incorrectly by the programmer, which may or may not be because they misinterpreted the meaning of `null` in this context, the program might continue running but introduce bugs much further down the line.
 
-This is the reason that I do not wish to introduce `null` into Corvin.
+This is the reason that I do not wish to introduce `null` into Corvin. I don't know whether I'll be able to avoid it entirely, but I'll do my best.
 
 ## How to avoid the Null Antipattern
 
