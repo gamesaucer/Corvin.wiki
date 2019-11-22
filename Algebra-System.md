@@ -1,0 +1,5 @@
+# Design decisions: Algebra System
+
+I want Corvin to feature an algebra system can maintain an exact representation of any algebraic number. This includes term rewriting rules to give each expression a canonical form. Transcendental numbers and functions can of course not be simplified as easily. Where possible, Corvin should eliminate them. Otherwise, Corvin should keep them and approximate them when asked for output.
+
+Some considerations need to be made. For example, nested functions without algebraic results may become prohibitively expensive to approximate. In this case, approximations will need to be made in order to prevent asking for a result from taking too long and hanging up a program. One solution for this is to store both an exact and an approximated value at the same time. When terms are rewritten, these approximations are recalculated using prior approximations and exact values. This should come at a slight performance cost for each individual calculation, but should make for a program that runs much more smoothly.
