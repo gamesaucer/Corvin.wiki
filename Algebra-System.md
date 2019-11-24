@@ -49,8 +49,8 @@ Negatives provide us with yet another conundrum. After all, `a + -1` is equivale
 
 Another option could be to allow only the negative constant `-1`, so that all negative numbers will simply be represented as `-1 * n`. Either of these solutions would allow us to remove the unary `-` operator when acting on variables, simplifying the syntax tree again, and getting one step closer to a canonical representation.
 
-### Operational equalities
+### Trigonometric equalities
 
-The functions `sin(x + .5pi)` and `cos(x)` are equivalent. This means that one of the two needs to be eliminated to establish canonicity.
+The functions `sin(x + .5pi)` and `cos(x)` are equivalent. This means that one of the two needs to be eliminated to establish canonicity. This is also true for `csc(x + .5pi)` and `sec(x)`. At the same time, `1/sin(x)` is also equivalent to `csc(x)`, and `1/tan(x)` is the same as `1/cot(x)`. This reduces six trigonometric functions down to two.
 
 ###
