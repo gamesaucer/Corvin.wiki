@@ -69,3 +69,9 @@ Something like this, perhaps. I whipped this up in just a few minutes. While it'
         }
         return result;
     }
+
+#### Generator functions
+
+Someone brought up that the above is not a good solution when you're looking through something that could potentially be of infinite length. You don't want to check everything, but just up to a point. It's often only the first occurrence that matters, so using a function like above would not only be slow, but overkill. The extra limit parameter helps with this, but there is a more elegant way.
+
+Enter generator functions. Generators basically "pause" whenever they return (for which they use the `yield` keyword), and can be resumed afterwards. Generator functions are ideal for this, since you can just look through each index at your leisure. Essentially what you get is an iterator, but if you're only interested in the first index, you can use that and toss the rest of the iterator away. There may be a bit of overhead depending on the generator's implementation, but this can likely be worked out at compile time, making it negligible.
