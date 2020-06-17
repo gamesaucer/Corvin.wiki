@@ -17,3 +17,7 @@ The Mutable type represents functionality internal to the Corvin language. The r
 functions that don't explicitly accept mutable variables will default to treating the variable provided as immutable internally. The final return value will still mutate the original variable, but the variable inside the function will not mutate in response to side effects caused by the functions *it* calls. In order for this to be the case, it needs to explicitly expect a mutable variable. If the function that calls it supplies an immutable one, it's not mutated externally, but it *is* mutated internally.
 
 This method ensures that functions act exactly the same way no matter whether a mutable or immutable value is passed, only differing in whether the final reassignment takes place or not. In order to accept either a mutable or immutable variable and keep its mutability status intact, you must set a parameter of type `Mutable<T>|T`.
+
+## Stance on mutability
+
+Corvin does not take the stance that mutability is a bad thing or should be avoided. However, in the interest of increasing the predictability of Corvin programs, it does make immutability the default behaviour. Aside from the extra `Mutable<T>` declaration, there is no extra work required to make and/or use a mutable variable.
