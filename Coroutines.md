@@ -1,6 +1,6 @@
 # Coroutines
 
-Coroutines in Corvin are essentially treated as arrays of indeterminate length. Coroutines cache their results as they yield them, increasing speed for a sacrifice in memory.
+Coroutines in Corvin are essentially treated as arrays of indeterminate length. Coroutines cache their results as they yield them, sacrificing memory for an increase in speed.
 
 Coroutines cannot be declared directly, but instead, any function that uses the `yield` keyword returns a coroutine once fully applied. The function is simply in charge of gathering the arguments for the coroutine.
 
