@@ -7,7 +7,7 @@ Coroutines cannot be declared directly, but instead, any function that uses the 
 Accessing a coroutine works in the same way as accessing an array. Ranges can also be provided:
 
 ```JavaScript
-Function<Coroutine<Int>> incrementFromN = (Int i) => { yield i++; };
+Function<Coroutine<Int>> incrementFromN = (Int i) => { while(true) { yield i++; }; };
 Coroutine<Int> a = incrementFromN(5);
 Coroutine<Int> b = incrementFromN(100);
 a[5] //> 10
