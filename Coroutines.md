@@ -25,6 +25,12 @@ Int[] squares = (Int x = 0 => do yield x++ => x**2)[1..101];
 
 The expression `Int x = 0 => do yield x++ => x**2` is of type `Function<Coroutine<Function<Int>>>`. Since the wrapping function is already fully applied, using it in a place where a function type isn't required automatically carries it out, giving rise to an expression of type `Coroutine<Function<Int>>`. Using a range operator gives us a type of `Array<Function<Int>>`, but once again, as the function is already fully applied, this becomes an `Array<Int>` and thus gives us the final value--the squares of the numbers 1 through 100.
 
+Of course, this specific example is better implemented without coroutines:
+
+```JavaScript
+Int[] squares = for (Int x : 1..101) { x**2 };
+```
+
 ## Interaction with mutability
 
 Since a coroutine can only be indirectly created using a function, and parameters are by default immutable, the arguments of any coroutine are automatically immutable, even if the arguments passed into the function were mutable.
