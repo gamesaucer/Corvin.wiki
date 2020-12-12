@@ -20,15 +20,15 @@ b[10..15] //> [10, 11, 12, 13, 14]
 When writing a loop that needs to be run at least once, there is the `do` keyword which allows you to defer checking the condition until the end of the loop. However, this can be leveraged for making a loop where there *is* no condition, such as might be the case for a coroutine:
 
 ```JavaScript
-Int[] squares = (Int x = 0 => do yield x++ => x**2)[1..101];
+Int[] squares = (Int x = 0 => do yield x++ => x*x)[1..101];
 ```
 
-The expression `Int x = 0 => do yield x++ => x**2` is of type `Function<Coroutine<Function<Int>>>`. Since the wrapping function is already fully applied, using it in a place where a function type isn't required automatically carries it out, giving rise to an expression of type `Coroutine<Function<Int>>`. Using a range operator gives us a type of `Array<Function<Int>>`, but once again, as the function is already fully applied, this becomes an `Array<Int>` and thus gives us the final value--the squares of the numbers 1 through 100.
+The expression `Int x = 0 => do yield x++ => x*x` is of type `Function<Coroutine<Function<Int>>>`. Since the wrapping function is already fully applied, using it in a place where a function type isn't required automatically carries it out, giving rise to an expression of type `Coroutine<Function<Int>>`. Using a range operator gives us a type of `Array<Function<Int>>`, but once again, as the function is already fully applied, this becomes an `Array<Int>` and thus gives us the final value--the squares of the numbers 1 through 100.
 
 Of course, this specific example is better implemented without coroutines:
 
 ```JavaScript
-Int[] squares = for (Int x : 1..101) { x**2 };
+Int[] squares = for (Int x : 1..101) { x*x };
 ```
 
 ## Interaction with mutability
